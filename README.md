@@ -8,6 +8,23 @@
 
 **Résolution par éléments finis P1 d'une plaque carrée en contraintes planes pour deux matériaux, avec vérification indépendante en NumPy, comparaison, animation, et visualisation ou export automatisés dans ParaView.**
 
+## Cadre du projet
+
+Projet universitaire réalisé dans le cadre du module **HPC-Mécanique** du **Master 2 CHPS** (Calcul Haute Performance, Simulation) de l'**Université de Perpignan Via Domitia**, année 2026-2027. Le dépôt documente une chaîne de calcul complète et reproductible : résolution par éléments finis P1 avec GetFEM, vérification indépendante par un assemblage NumPy, puis visualisation et animation de la mise en charge dans ParaView, en mode interactif ou automatisé.
+
+| | |
+|---|---|
+| **Formation** | Master 2 CHPS (Calcul Haute Performance, Simulation) |
+| **Établissement** | Université de Perpignan Via Domitia (UPVD) |
+| **Module** | HPC-Mécanique, année universitaire 2026-2027 |
+| **Séance** | TP « Finite Element Method IV », 2 h en présentiel, 1er décembre 2026 |
+| **Sujet** | Élasticité linéaire 2D en contraintes planes, éléments finis P1 |
+
+| Rôle | Nom | Profil |
+|---|---|---|
+| Auteur | Yaya Touré | [![LinkedIn](https://img.shields.io/badge/LinkedIn-Yaya%20Tour%C3%A9-0a66c2)](https://www.linkedin.com/in/yaya-toure-8251a4280/) |
+| Enseignante du module | Vo Anh Thuong Nguyen | [![LinkedIn](https://img.shields.io/badge/LinkedIn-Vo%20Anh%20Thuong%20Nguyen-0a66c2)](https://www.linkedin.com/in/vo-anh-thuong-nguyen/) |
+
 <p align="center">
   <img src="resultats/animation.gif" alt="Mise en charge progressive des deux plaques" width="720">
 </p>
@@ -16,13 +33,13 @@
 
 ## Sommaire
 
-[Présentation](#présentation) · [Démarrage rapide](#démarrage-rapide) · [Problème étudié](#problème-étudié) · [Modèle mathématique](#modèle-mathématique) · [Résultats](#résultats) · [Vérification](#vérification) · [ParaView](#paraview) · [Cibles du Makefile](#cibles-du-makefile) · [Options du script de calcul](#options-du-script-de-calcul) · [Limites](#limites) · [Structure du dépôt](#structure-du-dépôt) · [Références](#références) · [Contexte](#contexte) · [Licence](#licence)
+[Cadre du projet](#cadre-du-projet) · [Présentation](#présentation) · [Démarrage rapide](#démarrage-rapide) · [Problème étudié](#problème-étudié) · [Modèle mathématique](#modèle-mathématique) · [Résultats](#résultats) · [Vérification](#vérification) · [ParaView](#paraview) · [Cibles du Makefile](#cibles-du-makefile) · [Options du script de calcul](#options-du-script-de-calcul) · [Limites](#limites) · [Structure du dépôt](#structure-du-dépôt) · [Références](#références) · [Licence](#licence)
 
 ## Présentation
 
 Ce dépôt contient la résolution du TP « Finite Element Method IV » (élasticité linéaire 2D, contraintes planes). Une plaque carrée $[0,10]^2$ est encastrée en haut et en bas et chargée horizontalement sur ses côtés gauche et droit. Deux matériaux sont comparés : $\lambda=\mu=4{,}8$ puis $\lambda=\mu=20$.
 
-Le programme affiche le nombre de nœuds et d'éléments, calcule le champ de déplacement $u(x,y)$, exporte les résultats au format VTU pour ParaView et compare les deux cas. Un `Makefile` enchaîne tout, de la création de l'environnement virtuel jusqu'à l'ouverture des résultats dans ParaView.
+Le programme affiche le nombre de nœuds et d'éléments, calcule le champ de déplacement $u(x,y)$, exporte les résultats au format VTU pour ParaView et compare les deux cas. Un `Makefile` enchaîne tout, de la création de l'environnement virtuel jusqu'à l'ouverture des résultats dans ParaView. Les scripts et le `Makefile` sont rangés dans `src/`, les résultats versionnés dans `resultats/` (voir [Structure du dépôt](#structure-du-dépôt)).
 
 ### Architecture
 
@@ -43,22 +60,25 @@ flowchart LR
 | Calcul | `plaque_elasticite_getfem.py` | Maillage, assemblage, résolution pour les deux matériaux, contraintes, export VTU et `donnees.npz` |
 | Vérification | `verif_numpy.py` | Réassemble le même problème avec NumPy et SciPy et le compare à GetFEM |
 | Figures | `figure_comparaison.py`, `animation_gif.py` | Figure de comparaison 2×2 et animation de la mise en charge (matplotlib, Pillow) |
-| ParaView | `ouvrir_paraview.py`, `assembler_gif.py` | Scène ParaView, export des images, de l'état et de l'animation |
-| Automatisation | `Makefile`, `requirements.txt` | Environnement virtuel, paquets et enchaînement complet |
+| ParaView | `ouvrir_paraview.py`, `assembler_gif.py`, `video_vers_gif.py` | Scène ParaView, export des images, de l'état et de l'animation, GIF de l'interface |
+| Automatisation | `src/Makefile`, `src/requirements.txt` | Environnement virtuel, paquets et enchaînement complet |
 
 > **Ce que ce dépôt n'est pas.** Ce n'est pas un solveur général : la géométrie (carré 10×10), les conditions aux limites et les deux matériaux sont ceux de l'énoncé, l'élément est uniquement P1, et aucune solution analytique de référence n'est comparée. Les [limites](#limites) sont détaillées plus bas.
 
 ## Démarrage rapide
 
-Prérequis : GNU Make, Python 3 avec le module `venv`, et ParaView pour les cibles qui l'utilisent (facultatif). GetFEM est installé automatiquement dans l'environnement virtuel (paquet `getfem`).
+Prérequis : GNU Make, Python 3 avec le module `venv`, et ParaView pour les cibles qui l'utilisent (facultatif ; `ffmpeg` en plus pour `make gif-interface`). GetFEM est installé automatiquement dans l'environnement virtuel (paquet `getfem`).
 
-Depuis la racine du dépôt :
+Les scripts et le `Makefile` sont dans `src/`. Depuis ce dossier :
 
 ```bash
+cd src
 make help          # liste des cibles
 make all           # environnement, paquets, calcul, vérification, figure, animation
 make paraview      # ouvre ParaView avec les deux plaques déformées et colorées
 ```
+
+Depuis la racine du dépôt, `make -C src all` (et de même pour toutes les cibles) fait la même chose. Les résultats sont écrits dans `resultats/`, à la racine.
 
 `make all` produit dans `resultats/` les fichiers VTU, `donnees.npz`, `comparaison.png` et `animation.gif`. Les premières lignes de sortie du calcul :
 
@@ -74,11 +94,11 @@ Sans `make`, les mêmes étapes s'exécutent à la main :
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python plaque_elasticite_getfem.py --n 40
-python verif_numpy.py resultats/donnees.npz
-python figure_comparaison.py resultats/donnees.npz resultats/comparaison.png
-python animation_gif.py resultats/donnees.npz resultats/animation.gif
+pip install -r src/requirements.txt
+python src/plaque_elasticite_getfem.py --n 40
+python src/verif_numpy.py
+python src/figure_comparaison.py
+python src/animation_gif.py
 ```
 
 > **Dépannage**
@@ -108,62 +128,70 @@ L'option `--sens traction` inverse le sens de la charge. L'option `--sans-correc
 
 ### 1. Contraintes planes
 
-La loi de Hooke isotrope s'écrit $\sigma=\lambda\,\mathrm{tr}(\varepsilon)\,I+2\mu\,\varepsilon$ avec $\varepsilon(u)=\tfrac12(\nabla u+\nabla u^{\top})$. Pour une plaque mince chargée dans son plan, $\sigma_{zz}=\sigma_{xz}=\sigma_{yz}=0$. L'annulation de $\sigma_{zz}$ donne $\varepsilon_{zz}=-\frac{\lambda}{\lambda+2\mu}(\varepsilon_{xx}+\varepsilon_{yy})$. En éliminant $\varepsilon_{zz}$, on retrouve la même loi en 2D avec un coefficient de Lamé modifié :
+La loi de Hooke isotrope s'écrit $`\sigma=\lambda\,\mathrm{tr}(\varepsilon)\,I+2\mu\,\varepsilon`$ avec $\varepsilon(u)=\frac12(\nabla u+\nabla u^{\top})$. Pour une plaque mince chargée dans son plan, $\sigma_{zz}=\sigma_{xz}=\sigma_{yz}=0$. L'annulation de $\sigma_{zz}$ donne $\varepsilon_{zz}=-\frac{\lambda}{\lambda+2\mu}(\varepsilon_{xx}+\varepsilon_{yy})$. En éliminant $\varepsilon_{zz}$, on retrouve la même loi en 2D avec un coefficient de Lamé modifié :
 
-$$\lambda^{\ast}=\frac{2\lambda\mu}{\lambda+2\mu}.$$
+```math
+\lambda^{\ast}=\frac{2\lambda\mu}{\lambda+2\mu}.
+```
 
 En notation de Voigt, avec le cisaillement d'ingénieur $\gamma_{xy}=2\varepsilon_{xy}$ :
 
-$$
+```math
 \begin{pmatrix}\sigma_{xx}\\ \sigma_{yy}\\ \sigma_{xy}\end{pmatrix}
 =\underbrace{\begin{pmatrix}\lambda^{\ast}+2\mu&\lambda^{\ast}&0\\ \lambda^{\ast}&\lambda^{\ast}+2\mu&0\\ 0&0&\mu\end{pmatrix}}_{D}
 \begin{pmatrix}\varepsilon_{xx}\\ \varepsilon_{yy}\\ \gamma_{xy}\end{pmatrix}.
-$$
+```
 
-Les modules d'Young et de Poisson associés sont $E=\mu\,\frac{3\lambda+2\mu}{\lambda+\mu}$ et $\nu=\frac{\lambda}{2(\lambda+\mu)}$. Pour $\lambda=\mu$, $E=\tfrac52\mu$ et $\nu=\tfrac14$.
+Les modules d'Young et de Poisson associés sont $`E=\mu\,\frac{3\lambda+2\mu}{\lambda+\mu}`$ et $\nu=\frac{\lambda}{2(\lambda+\mu)}$. Pour $\lambda=\mu$, $E=\frac52\mu$ et $\nu=\frac14$.
 
 ### 2. Problème aux limites
 
-$$
--\operatorname{div}\sigma(u)=0\ \text{dans }\Omega=\,]0,10[^2,\qquad
+```math
+-\mathrm{div}\,\sigma(u)=0\ \text{dans }\Omega=\,]0,10[^2,\qquad
 u=0\ \text{sur }\Gamma_D,\qquad
 \sigma(u)\,n=t\ \text{sur }\Gamma_N,
-$$
+```
 
 où $\Gamma_D$ est la réunion du haut et du bas, $\Gamma_N$ celle des côtés gauche et droit, avec $t=(+1,0)$ à gauche et $t=(-1,0)$ à droite.
 
 ### 3. Formulation faible
 
-Soit $V=\{v\in H^1(\Omega)^2,\ v=0\ \text{sur }\Gamma_D\}$. On cherche $u\in V$ tel que, pour tout $v\in V$,
+Soit $`V=\{v\in H^1(\Omega)^2,\ v=0\ \text{sur }\Gamma_D\}`$. On cherche $u\in V$ tel que, pour tout $v\in V$,
 
-$$
-\underbrace{\int_\Omega \lambda^{\ast}\,\operatorname{div}u\,\operatorname{div}v+2\mu\,\varepsilon(u):\varepsilon(v)\,dx}_{a(u,v)}
+```math
+\underbrace{\int_\Omega \lambda^{\ast}\,\mathrm{div}\,u\,\mathrm{div}\,v+2\mu\,\varepsilon(u):\varepsilon(v)\,dx}_{a(u,v)}
 =\underbrace{\int_{\Gamma_N} t\cdot v\,ds}_{\ell(v)}.
-$$
+```
 
 - La condition de Dirichlet est **essentielle** : elle est imposée à l'espace $V$.
 - La condition de Neumann est **naturelle** : elle n'apparaît que dans le second membre $\ell$.
 - L'inégalité de Korn, avec Dirichlet sur une partie du bord de mesure non nulle, rend $a$ coercive : la matrice est symétrique définie positive.
 
-Dans le code, $a(u,v)$ correspond à la chaîne d'assemblage `lambda*Div_u*Div_Test_u + mu*(Grad_u+Grad_u'):Grad_Test_u`, car $(\nabla u+\nabla u^{\top}):\nabla v=2\,\varepsilon(u):\varepsilon(v)$.
+Dans le code, $a(u,v)$ correspond à la chaîne d'assemblage `lambda*Div_u*Div_Test_u + mu*(Grad_u+Grad_u'):Grad_Test_u`, car $`(\nabla u+\nabla u^{\top}):\nabla v=2\,\varepsilon(u):\varepsilon(v)`$.
 
 ### 4. Discrétisation P1
 
-Sur un triangle, $u_h$ est affine, donc $\varepsilon=B_e\,u_e$ est constante par élément :
+Sur un triangle, $u_h$ est affine, donc $`\varepsilon=B_e\,u_e`$ est constante par élément :
 
-$$K_e=e\,A_e\,B_e^{\top}D\,B_e,\qquad K=\sum_e L_e^{\top}K_eL_e,\qquad KU=F,$$
+```math
+K_e=e\,A_e\,B_e^{\top}D\,B_e,\qquad K=\sum_e L_e^{\top}K_eL_e,\qquad KU=F,
+```
 
-avec $A_e$ l'aire de l'élément, $e=1$ l'épaisseur et $L_e$ l'opérateur de localisation. Le maillage est constitué de $n\times n$ carrés coupés chacun en deux triangles : $(n+1)^2$ nœuds et $2n^2$ éléments. Pour la traction, une arête de longueur $h$ envoie $t\,h/2$ à chacune de ses extrémités, ce qui donne une résultante de 10 par côté. Les degrés de liberté de Dirichlet sont éliminés du système.
+avec $A_e$ l'aire de l'élément, $e=1$ l'épaisseur et $L_e$ l'opérateur de localisation. Le maillage est constitué de $n\times n$ carrés coupés chacun en deux triangles : $(n+1)^2$ nœuds et $2n^2$ éléments. Pour la traction, une arête de longueur $h$ envoie $`t\,h/2`$ à chacune de ses extrémités, ce qui donne une résultante de 10 par côté. Les degrés de liberté de Dirichlet sont éliminés du système.
 
 ### 5. Post-traitement
 
 La déformation étant constante par élément, les contraintes le sont aussi (champ P0) :
 
-$$\sigma_{xx}=(\lambda^{\ast}+2\mu)\varepsilon_{xx}+\lambda^{\ast}\varepsilon_{yy},\quad
+```math
+\sigma_{xx}=(\lambda^{\ast}+2\mu)\varepsilon_{xx}+\lambda^{\ast}\varepsilon_{yy},\quad
 \sigma_{yy}=\lambda^{\ast}\varepsilon_{xx}+(\lambda^{\ast}+2\mu)\varepsilon_{yy},\quad
-\sigma_{xy}=2\mu\,\varepsilon_{xy},$$
+\sigma_{xy}=2\mu\,\varepsilon_{xy},
+```
 
-$$\sigma_{vm}=\sqrt{\sigma_{xx}^2-\sigma_{xx}\sigma_{yy}+\sigma_{yy}^2+3\sigma_{xy}^2}.$$
+```math
+\sigma_{vm}=\sqrt{\sigma_{xx}^2-\sigma_{xx}\sigma_{yy}+\sigma_{yy}^2+3\sigma_{xy}^2}.
+```
 
 Dans les fichiers VTU, les champs par élément sont exportés avec des valeurs aux nœuds qui sont des moyennes pondérées par les aires des éléments adjacents.
 
@@ -171,9 +199,11 @@ Dans les fichiers VTU, les champs par élément sont exportés avec des valeurs 
 
 Si $(\lambda,\mu)\to\alpha(\lambda,\mu)$, alors $\lambda^{\ast}\to\alpha\lambda^{\ast}$, donc $K\to\alpha K$ alors que $F$ ne change pas. Ainsi $u\to u/\alpha$ et les contraintes sont inchangées. Avec $\alpha=20/4{,}8$ :
 
-$$u_{20}=\frac{4{,}8}{20}\,u_{4{,}8}=0{,}24\,u_{4{,}8},\qquad \sigma_{20}=\sigma_{4{,}8}.$$
+```math
+u_{20}=\frac{4{,}8}{20}\,u_{4{,}8}=0{,}24\,u_{4{,}8},\qquad \sigma_{20}=\sigma_{4{,}8}.
+```
 
-Les deux matériaux ont le même $\nu=\tfrac14$ : la comparaison est un simple changement d'échelle, sans nouvelle physique. Les résultats numériques le confirment (voir ci-dessous).
+Les deux matériaux ont le même $\nu=\frac14$ : la comparaison est un simple changement d'échelle, sans nouvelle physique. Les résultats numériques le confirment (voir ci-dessous).
 
 ## Résultats
 
@@ -234,10 +264,28 @@ Cette vérification valide **l'implémentation** (assemblage, conditions aux lim
 ### Ouverture interactive
 
 ```bash
-make paraview
+make paraview      # depuis src/ (ou : make -C src paraview)
 ```
 
-Le script `ouvrir_paraview.py` construit la scène : les deux plaques côte à côte (la seconde décalée de 13), déformées par **Warp By Vector** sur le champ `Displacement` (amplification 5), colorées par `Displacement_magnitude` avec la même échelle fixe de 0 au maximum, légende, barre de couleur et caméra cadrée. Il peut aussi se lancer depuis un ParaView déjà ouvert (*View > Python Shell > Run Script*) : la scène précédente est remplacée, jamais dupliquée. Chaque étape cosmétique est protégée : si une commande n'existe pas dans votre version de ParaView, le script l'indique (« étape ignorée ») et continue.
+Le script `ouvrir_paraview.py` construit la scène : les deux plaques côte à côte (la seconde décalée de 13), déformées par **Warp By Vector** sur le champ `Displacement` (amplification 5), colorées par `Displacement_magnitude` avec la même échelle fixe de 0 au maximum, **flèches de déplacement**, légende, barre de couleur et caméra cadrée. Il peut aussi se lancer depuis un ParaView déjà ouvert (*View > Python Shell > Run Script*) : la scène précédente est remplacée, jamais dupliquée. Chaque étape cosmétique est protégée : si une commande n'existe pas dans votre version de ParaView, le script l'indique (« étape ignorée ») et continue.
+
+Si la fenêtre d'accueil de ParaView (*Getting Started*) est ouverte au lancement, fermez-la : la scène s'affiche juste après.
+
+**Flèches de déplacement.** Une grille régulière de 6 × 5 flèches rouges par plaque (filtres *Resample With Dataset* puis *Glyph* de type flèche). La queue de chaque flèche est sur la position initiale du point et sa pointe sur sa position déformée : la longueur est le déplacement multiplié par l'amplification. Sur la plaque rigide (λ = μ = 20), les flèches sont donc courtes, ce qui est le résultat attendu.
+
+**Bouton Play.** Le temps de ParaView représente le **facteur de charge**, de 0 à 1. Un filtre programmable multiplie les champs par ce facteur : cliquer sur ▶ anime la mise en charge directement dans l'interface (géométrie, couleurs et flèches, échelle de couleur fixe). À l'ouverture le temps vaut 1 (pleine charge) ; relancer Play depuis la fin repart de 0. Le problème étant linéaire, $`u(t)=t\,u`$ est exact : aucun calcul supplémentaire n'est nécessaire. Si ce filtre ne fonctionne pas dans votre version de ParaView, le script le détecte, laisse la scène statique et le signale dans la console.
+
+<p align="center">
+  <img src="resultats/paraview/paraview_interface.png" alt="Interface de ParaView 6.2.1 après make paraview : les deux plaques déformées avec leurs flèches de déplacement, colorées par la norme du déplacement" width="900">
+</p>
+
+*Interface de ParaView 6.2.1 juste après `make paraview`. À gauche, le pipeline (les deux fichiers lus, le filtre de chargement, les déformées Warp By Vector, les flèches, la translation de la seconde plaque) et les propriétés de la déformée sélectionnée (Vectors = `Displacement`, Scale Factor = 5). Au centre, les deux plaques avec leurs flèches et l'échelle de couleur commune, de 0 à 0,38. Le champ Time (1) et le bouton Play pilotent la mise en charge.*
+
+<p align="center">
+  <img src="resultats/paraview/animation_interface.gif" alt="Interface de ParaView pendant un clic sur Play : la charge passe de 0 à 1, la déformée, les couleurs et les flèches suivent" width="900">
+</p>
+
+*Interface de ParaView pendant un clic sur le bouton Play (enregistrement sous ParaView 5.11) : le champ Time passe de 0 à 1 et la déformée, les couleurs et les flèches suivent la charge.*
 
 Champs présents dans les fichiers VTU :
 
@@ -250,6 +298,15 @@ Champs présents dans les fichiers VTU :
 
 Pour une ouverture manuelle : `make paraview-brut`, puis *Filters > Warp By Vector* (Vectors = `Displacement`, Scale Factor = 5) et colorier par le champ voulu.
 
+### Enregistrer l'interface en GIF
+
+Le GIF de l'interface ci-dessus s'obtient à partir d'un enregistrement d'écran, converti par `video_vers_gif.py` (nécessite `ffmpeg`) :
+
+1. Lancer `make paraview`, démarrer l'enregistreur d'écran (sous Ubuntu : `Ctrl` + `Maj` + `Alt` + `R`), cliquer sur Play, puis arrêter l'enregistrement.
+2. Convertir : `make gif-interface VIDEO=enregistrement.webm DUREE=8`. Le résultat est écrit dans `resultats/paraview/animation_interface.gif`.
+
+Réglages facultatifs : `DEBUT` et `DUREE` (secondes à conserver), `LARGEUR` (pixels, 1000 par défaut) et `FPS` (images par seconde, 10 par défaut).
+
 ### Export sans interface
 
 ```bash
@@ -260,9 +317,9 @@ ParaView (`pvbatch`) produit dans `resultats/paraview/` :
 
 | Fichier | Contenu |
 |---|---|
-| `paraview_deplacement.png` | plaques colorées par la norme du déplacement |
-| `paraview_von_mises.png` | plaques colorées par la contrainte de von Mises |
-| `animation_paraview.gif` | mise en charge 0 → 1 → 0 : la géométrie et la couleur suivent la charge |
+| `paraview_deplacement.png` | plaques colorées par la norme du déplacement, avec les flèches |
+| `paraview_von_mises.png` | plaques colorées par la contrainte de von Mises (sans flèches) |
+| `animation_paraview.gif` | mise en charge 0 → 1 → 0 : la géométrie, la couleur et les flèches suivent la charge |
 | `etat_paraview.pvsm` | état ParaView, à recharger par *File > Load State* (contient des chemins propres à la machine, non versionné) |
 
 ![Déplacement vu par ParaView](resultats/paraview/paraview_deplacement.png)
@@ -273,7 +330,7 @@ ParaView (`pvbatch`) produit dans `resultats/paraview/` :
   <img src="resultats/paraview/animation_paraview.gif" alt="Animation de la mise en charge exportée par ParaView" width="720">
 </p>
 
-*Animation exportée par ParaView (`animation_paraview.gif`) : charge de 0 à 1 puis retour, déformée amplifiée ×5, couleur = norme du déplacement avec échelle fixe.*
+*Animation exportée par ParaView (`animation_paraview.gif`) : charge de 0 à 1 puis retour, déformée et flèches amplifiées ×5, couleur = norme du déplacement avec échelle fixe.*
 
 Variables d'environnement facultatives de `ouvrir_paraview.py` :
 
@@ -284,6 +341,8 @@ Variables d'environnement facultatives de `ouvrir_paraview.py` :
 | `TP4_ECART` | décalage de la seconde plaque | 13 |
 | `TP4_EXPORT` | dossier d'export (active le mode export) | aucun |
 | `TP4_PALETTE` | `manuel` force la palette viridis intégrée au script | palette de ParaView |
+| `TP4_FLECHES` | `0` supprime les flèches de déplacement | 1 |
+| `TP4_ANIMATION` | `0` désactive l'animation par le bouton Play (scène statique) | 1 |
 
 ## Cibles du Makefile
 
@@ -300,12 +359,13 @@ Variables d'environnement facultatives de `ouvrir_paraview.py` :
 | `make paraview` | ouvre ParaView avec la scène complète |
 | `make paraview-brut` | ouvre les deux VTU sans réglage |
 | `make paraview-export` | export PNG, état et animation par ParaView sans interface |
+| `make gif-interface` | convertit un enregistrement d'écran de ParaView en `animation_interface.gif` (`VIDEO=...`) |
 | `make all` | `install`, `run`, `verif`, `figure`, `gif` |
 | `make demo` | `all`, puis `paraview` |
 | `make clean` | supprime le dossier `resultats/` |
 | `make distclean` | supprime aussi l'environnement virtuel |
 
-`make paraview-comparaison` est un alias de `make paraview`. Attention : `make clean` supprime tout `resultats/`, y compris les images versionnées utilisées par ce README (`git restore resultats` les récupère).
+Toutes les cibles se lancent depuis `src/` (ou avec `make -C src <cible>` depuis la racine). `make paraview-comparaison` est un alias de `make paraview`. Attention : `make clean` supprime tout `resultats/`, y compris les images versionnées utilisées par ce README (`git restore resultats` les récupère).
 
 Variables, surchargeables en ligne de commande (exemple : `make run N=20 SENS=traction CP=0`) :
 
@@ -314,16 +374,17 @@ Variables, surchargeables en ligne de commande (exemple : `make run N=20 SENS=tr
 | `N` | carrés par côté du maillage | 40 |
 | `SENS` | `compression` ou `traction` | `compression` |
 | `CP` | 1 : $\lambda^{\ast}$ de contraintes planes ; 0 : $\lambda$ tel quel | 1 |
-| `OUT` | dossier des résultats | `resultats` |
+| `OUT` | dossier des résultats | `../resultats` |
 | `SYSTEM_SITE` | 1 : réutilise le GetFEM déjà installé | 0 |
 | `PARAVIEW` | commande de ParaView | `paraview` |
 | `PVBATCH` | commande `pvbatch` pour l'export | détectée automatiquement |
 | `AMPLI` | amplification de la déformée dans ParaView | 5 |
+| `VIDEO`, `DEBUT`, `DUREE`, `LARGEUR`, `FPS` | enregistrement à convertir et réglages de `make gif-interface` | `VIDEO` obligatoire |
 
 ## Options du script de calcul
 
 ```bash
-python plaque_elasticite_getfem.py [--n N] [--sens {compression,traction}] [--sans-correction-cp] [--sortie DOSSIER]
+python src/plaque_elasticite_getfem.py [--n N] [--sens {compression,traction}] [--sans-correction-cp] [--sortie DOSSIER]
 ```
 
 | Option | Rôle | Défaut |
@@ -331,7 +392,7 @@ python plaque_elasticite_getfem.py [--n N] [--sens {compression,traction}] [--sa
 | `--n` | nombre de carrés par côté | 40 |
 | `--sens` | sens de la charge sur les côtés gauche et droit | `compression` |
 | `--sans-correction-cp` | n'applique pas le remplacement de $\lambda$ par $\lambda^{\ast}$ | désactivée |
-| `--sortie` | dossier de sortie | `resultats` |
+| `--sortie` | dossier de sortie | `resultats/` à la racine du dépôt |
 
 ## Limites
 
@@ -343,22 +404,43 @@ python plaque_elasticite_getfem.py [--n N] [--sens {compression,traction}] [--sa
 - **Portée de la vérification.** L'assemblage NumPy valide l'implémentation, pas la modélisation. Un test analytique complet (appuis glissants à la place de l'encastrement, qui donnent une compression uniaxiale de solution exacte) n'est pas implémenté.
 - **Convergence.** Pour une solution régulière, l'erreur d'un élément P1 est en $O(h)$ en norme d'énergie. Elle est dégradée près des coins singuliers.
 - **Animation GIF.** Limitée à 256 couleurs, elle présente un léger effet de bandes de couleur. Les fichiers PNG n'ont pas ce défaut.
-- **Plates-formes.** Testé sous Linux (Ubuntu) : ParaView 5.11 pour l'interface et l'export, ParaView 6.2.1 pour l'interface. L'export (`make paraview-export`) n'a pas été essayé avec la version 6.2.1. La branche Windows du Makefile n'a pas été testée.
+- **Flèches et bouton Play.** Les flèches échantillonnent le champ sur une grille de 6 × 5 points par plaque : ce n'est pas le champ complet. Le temps de ParaView est un facteur de charge (41 pas de 0 à 1), pas un temps physique ; la mise à l'échelle est exacte parce que le problème est linéaire. La vitesse de lecture dépend de la machine (environ 5 secondes sur notre test) et se règle dans *View > Animation View*.
+- **Plates-formes.** Testé sous Linux (Ubuntu). ParaView 5.11 : interface (sur un affichage virtuel, clic sur Play compris) et export. ParaView 6.2.1 : la scène complète (flèches, légende, pas de temps) s'ouvre correctement, comme le montre la capture ci-dessus ; l'export (`make paraview-export`) n'a pas été essayé avec cette version. La branche Windows du Makefile n'a pas été testée.
 
 ## Structure du dépôt
 
-| Fichier ou dossier | Rôle |
+```text
+.
+├── README.md
+├── LICENSE
+├── .gitignore
+├── src/                          scripts et Makefile
+│   ├── Makefile
+│   ├── requirements.txt
+│   ├── plaque_elasticite_getfem.py
+│   ├── verif_numpy.py
+│   ├── figure_comparaison.py
+│   ├── animation_gif.py
+│   ├── ouvrir_paraview.py
+│   ├── assembler_gif.py
+│   └── video_vers_gif.py
+└── resultats/                    sorties versionnées (les images du README en dépendent)
+    ├── plaque_lambda_mu_4.8.vtu, plaque_lambda_mu_20.vtu, donnees.npz
+    ├── comparaison.png, animation.gif
+    └── paraview/                 exports ParaView, capture et GIF de l'interface
+```
+
+| Fichier | Rôle |
 |---|---|
-| `plaque_elasticite_getfem.py` | calcul GetFEM, contraintes, export VTU et `donnees.npz` |
-| `verif_numpy.py` | vérification par assemblage indépendant |
-| `figure_comparaison.py` | figure de comparaison des deux matériaux |
-| `animation_gif.py` | animation de la mise en charge (matplotlib) |
-| `ouvrir_paraview.py` | scène ParaView (interactive ou export) |
-| `assembler_gif.py` | assemble en GIF les images exportées par ParaView |
-| `Makefile` | automatisation complète |
-| `requirements.txt` | paquets Python : numpy, scipy, matplotlib, pillow (9.1 ou plus), getfem |
-| `resultats/` | fichiers VTU, `donnees.npz`, figure et animation (versionnés, les images du README en dépendent) |
-| `resultats/paraview/` | exemples d'export produits par ParaView |
+| `src/plaque_elasticite_getfem.py` | calcul GetFEM, contraintes, export VTU et `donnees.npz` |
+| `src/verif_numpy.py` | vérification par assemblage indépendant |
+| `src/figure_comparaison.py` | figure de comparaison des deux matériaux |
+| `src/animation_gif.py` | animation de la mise en charge (matplotlib) |
+| `src/ouvrir_paraview.py` | scène ParaView (interactive ou export) |
+| `src/assembler_gif.py` | assemble en GIF les images exportées par ParaView |
+| `src/video_vers_gif.py` | convertit un enregistrement d'écran en GIF (`ffmpeg`) |
+| `src/Makefile` | automatisation complète |
+| `src/requirements.txt` | paquets Python : numpy, scipy, matplotlib, pillow (9.1 ou plus), getfem |
 | `.gitignore` | exclut l'environnement virtuel, les caches et les fichiers intermédiaires |
 | `LICENSE` | licence MIT |
 
@@ -370,15 +452,6 @@ python plaque_elasticite_getfem.py [--n N] [--sens {compression,traction}] [--sa
 4. A. Ern, J.-L. Guermond. *Theory and Practice of Finite Elements.* Springer, Applied Mathematical Sciences 159, 2004.
 5. P. G. Ciarlet. *Mathematical Elasticity, Volume I : Three-Dimensional Elasticity.* North-Holland, 1988.
 6. S. P. Timoshenko, J. N. Goodier. *Theory of Elasticity.* McGraw-Hill, 3e édition, 1970.
-
-## Contexte
-
-Travail réalisé dans le cadre du module HPC-Mécanique, Master 2 CHPS (Calcul Haute Performance, Simulation), Université de Perpignan Via Domitia, année 2026-2027.
-
-| Rôle | Nom |
-|---|---|
-| Auteur | [Yaya Touré](https://www.linkedin.com/in/yaya-toure-8251a4280/) |
-| Enseignante du module | [Vo Anh Thuong Nguyen](https://www.linkedin.com/in/vo-anh-thuong-nguyen/) |
 
 ## Licence
 

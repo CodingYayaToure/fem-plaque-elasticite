@@ -5,8 +5,9 @@ Verification independante de GetFEM : assemblage P1 en contraintes planes ecrit 
 (NumPy + SciPy), sur le meme maillage, puis comparaison avec le deplacement GetFEM.
 
 Lire donnees.npz produit par plaque_elasticite_getfem.py :
-    python3 verif_numpy.py [resultats/donnees.npz]
+    python3 src/verif_numpy.py [resultats/donnees.npz]
 """
+import os
 import sys
 
 import numpy as np
@@ -15,6 +16,8 @@ import scipy.sparse.linalg as spla
 
 L = 10.0
 MATERIAUX = [("lambda_mu_4.8", 4.8), ("lambda_mu_20", 20.0)]
+RESULTATS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "resultats"))
+
 
 
 def matrice_D(lam, mu, cp):
@@ -65,7 +68,7 @@ def resoudre(pts, tri, D, signe):
 
 
 def main():
-    chemin = sys.argv[1] if len(sys.argv) > 1 else "resultats/donnees.npz"
+    chemin = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RESULTATS, "donnees.npz")
     d = np.load(chemin)
     pts, tri, signe, cp = d["pts"], d["tri"], float(d["sens"]), bool(d["cp"])
     print("noeuds : %d   elements : %d" % (pts.shape[1], tri.shape[0]))

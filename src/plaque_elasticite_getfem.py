@@ -15,10 +15,10 @@ Objectifs de l'enonce :
   2. exporter au format VTU pour ParaView (deformee, comparaison des deux cas)
 
 Utilisation :
-    python3 plaque_elasticite_getfem.py                 # maillage 40 x 40
-    python3 plaque_elasticite_getfem.py --n 20          # maillage plus grossier
-    python3 plaque_elasticite_getfem.py --sens traction # charge de traction (fleches inversees)
-    python3 plaque_elasticite_getfem.py --sans-correction-cp
+    python3 src/plaque_elasticite_getfem.py                 # maillage 40 x 40
+    python3 src/plaque_elasticite_getfem.py --n 20          # maillage plus grossier
+    python3 src/plaque_elasticite_getfem.py --sens traction # charge de traction (fleches inversees)
+    python3 src/plaque_elasticite_getfem.py --sans-correction-cp
                                                         # lambda, mu utilises tels quels (sans lambda*)
 """
 import argparse
@@ -26,6 +26,8 @@ import os
 
 import numpy as np
 import getfem as gf
+
+RESULTATS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "resultats"))
 
 LONGUEUR = 10.0
 GAUCHE, DROITE, BAS, HAUT = 1, 2, 3, 4
@@ -89,7 +91,7 @@ def main():
                     help="sens de la charge sur les cotes gauche et droit (defaut : compression)")
     ap.add_argument("--sans-correction-cp", action="store_true",
                     help="ne pas remplacer lambda par lambda* (contraintes planes)")
-    ap.add_argument("--sortie", default="resultats", help="dossier de sortie")
+    ap.add_argument("--sortie", default=RESULTATS, help="dossier de sortie (defaut : resultats/ a la racine du depot)")
     args = ap.parse_args()
 
     gf.util_trace_level(0)                         # pas de messages "Trace" de GetFEM

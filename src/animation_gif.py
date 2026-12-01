@@ -8,8 +8,9 @@ Les deux panneaux utilisent la meme amplification et la meme echelle de couleur 
 lambda = mu = 20 reste visiblement 4,17 fois moins deformee que la plaque lambda = mu = 4,8.
 
 Utilisation :
-    python3 animation_gif.py [resultats/donnees.npz] [resultats/animation.gif]
+    python3 src/animation_gif.py [resultats/donnees.npz] [resultats/animation.gif]
 """
+import os
 import sys
 
 import numpy as np
@@ -21,6 +22,7 @@ from PIL import Image
 
 MATERIAUX = [("lambda_mu_4.8", r"$\lambda=\mu=4{,}8$"), ("lambda_mu_20", r"$\lambda=\mu=20$")]
 AMPLI = 5.0            # amplification de la deformee
+RESULTATS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "resultats"))
 LONG_FLECHE = 1.8      # longueur maximale des fleches de charge
 N_MONTEE = 22          # images pour passer de t = 0 a t = 1
 LONGUEUR = 10.0
@@ -69,8 +71,8 @@ def dessiner_panneau(ax, pts, tri, U, t, titre, vmax, signe, xlim):
 
 
 def main():
-    entree = sys.argv[1] if len(sys.argv) > 1 else "resultats/donnees.npz"
-    sortie = sys.argv[2] if len(sys.argv) > 2 else "resultats/animation.gif"
+    entree = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RESULTATS, "donnees.npz")
+    sortie = sys.argv[2] if len(sys.argv) > 2 else os.path.join(RESULTATS, "animation.gif")
     d = np.load(entree)
     pts, tri, signe = d["pts"], d["tri"], float(d["sens"])
     Us = [d["U_" + nom] for nom, _ in MATERIAUX]

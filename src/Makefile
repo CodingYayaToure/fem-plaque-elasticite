@@ -4,10 +4,14 @@
 #  Enchainement complet : environnement virtuel -> paquets -> simulation GetFEM
 #                         -> verification -> figure -> animation GIF -> ParaView
 #
+#  Ce Makefile et les scripts sont dans src/ ; les resultats sont ecrits dans ../resultats.
+#  Depuis la racine du depot : make -C src <cible>   (ou : cd src, puis make <cible>)
+#
 #  Demarrage rapide :
 #      make all             # tout, sauf l'ouverture de ParaView
 #      make paraview        # ouvre ParaView : plaques deformees, colorees par |u|, cote a cote
 #      make paraview-export # sans interface : PNG, etat .pvsm et GIF produits par ParaView
+#      make gif-interface VIDEO=enregistrement.webm   # GIF de l'interface ParaView a partir d'un enregistrement d'ecran
 #      make demo            # all + paraview
 #
 #  GetFEM deja installe sur la machine ? Reutilisez-le dans l'environnement :
@@ -17,7 +21,7 @@
 #      N         carres par cote du maillage (defaut 40 : 1681 noeuds, 3200 elements)
 #      SENS      compression (fleches de l'enonce, defaut) ou traction
 #      CP        1 : lambda* de contraintes planes (defaut) ; 0 : lambda et mu tels quels
-#      OUT       dossier des resultats (defaut : resultats)
+#      OUT       dossier des resultats (defaut : ../resultats)
 #      PARAVIEW  commande de ParaView (defaut : paraview)
 #      PVBATCH   commande pvbatch pour l'export (defaut : detectee ; ex. PVBATCH="xvfb-run -a pvbatch")
 # =============================================================================
@@ -25,7 +29,7 @@
 PYTHON3     ?= python3
 VENV        ?= .venv
 SYSTEM_SITE ?= 0
-OUT         ?= resultats
+OUT         ?= ../resultats
 N           ?= 40
 SENS        ?= compression
 CP          ?= 1
@@ -34,7 +38,7 @@ PARAVIEW    ?= paraview
 PARAVIEW_BIN := $(shell command -v $(firstword $(PARAVIEW)) 2>/dev/null)
 PVBATCH     ?= $(if $(shell command -v pvbatch 2>/dev/null),pvbatch,$(if $(PARAVIEW_BIN),$(dir $(realpath $(PARAVIEW_BIN)))pvbatch,pvbatch))
 AMPLI       ?= 5
-VERSION_MAKEFILE := 3
+VERSION_MAKEFILE := 4
 
 ifeq ($(OS),Windows_NT)
   PY := $(VENV)/Scripts/python.exe
@@ -55,7 +59,7 @@ endif
 
 .DEFAULT_GOAL := help
 .NOTPARALLEL:
-.PHONY: help venv install check run verif figure gif paraview paraview-comparaison paraview-brut paraview-export all demo clean distclean
+.PHONY: help venv install check run verif figure gif paraview paraview-comparaison paraview-brut paraview-export gif-interface all demo clean distclean
 
 help: ## Affiche cette aide
 	@echo "TP FEM IV : plaque en elasticite plane (GetFEM -> ParaView)"
@@ -123,6 +127,13 @@ paraview-export: $(VTU1) $(VTU2) $(STAMP) ## Export par ParaView sans interface 
 	TP4_VTU1="$(abspath $(VTU1))" TP4_VTU2="$(abspath $(VTU2))" TP4_AMPLI=$(AMPLI) TP4_EXPORT="$(abspath $(OUT))/paraview" $(PVBATCH) "$(abspath ouvrir_paraview.py)"
 	$(PY) assembler_gif.py "$(OUT)/paraview/images_animation" "$(OUT)/paraview/animation_paraview.gif"
 	@echo "Exports ParaView dans $(OUT)/paraview : paraview_deplacement.png, paraview_von_mises.png, etat_paraview.pvsm, animation_paraview.gif"
+
+# Enregistrement d'ecran de l'interface -> GIF (necessite ffmpeg). Reglages facultatifs :
+#   DEBUT=secondes (debut a garder), DUREE=secondes, LARGEUR=pixels, FPS=images par seconde
+gif-interface: $(STAMP) ## GIF de l'interface ParaView : make gif-interface VIDEO=enregistrement.webm
+	@test -n "$(VIDEO)" || { echo "Indiquez l'enregistrement : make gif-interface VIDEO=chemin/video.webm"; exit 1; }
+	@mkdir -p "$(OUT)/paraview"
+	$(PY) video_vers_gif.py "$(VIDEO)" "$(OUT)/paraview/animation_interface.gif" $(if $(DEBUT),--debut $(DEBUT)) $(if $(DUREE),--duree $(DUREE)) $(if $(LARGEUR),--largeur $(LARGEUR)) $(if $(FPS),--fps $(FPS))
 
 # ---------------------------------------------------------------- enchainements
 all: install run verif figure gif ## Tout enchaine : install, run, verif, figure, gif

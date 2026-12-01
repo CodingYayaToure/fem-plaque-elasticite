@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Figure de comparaison des deux cas (deformee amplifiee, |u|, von Mises) a partir de donnees.npz."""
+import os
 import sys
 
 import numpy as np
@@ -11,11 +12,12 @@ import matplotlib.tri as mtri
 
 MATERIAUX = [("lambda_mu_4.8", r"$\lambda=\mu=4{,}8$"), ("lambda_mu_20", r"$\lambda=\mu=20$")]
 AMPLI = 5.0
+RESULTATS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "resultats"))
 
 
 def main():
-    chemin = sys.argv[1] if len(sys.argv) > 1 else "resultats/donnees.npz"
-    sortie = sys.argv[2] if len(sys.argv) > 2 else "resultats/comparaison.png"
+    chemin = sys.argv[1] if len(sys.argv) > 1 else os.path.join(RESULTATS, "donnees.npz")
+    sortie = sys.argv[2] if len(sys.argv) > 2 else os.path.join(RESULTATS, "comparaison.png")
     d = np.load(chemin)
     pts, tri = d["pts"], d["tri"]
     triang0 = mtri.Triangulation(pts[0], pts[1], tri)
