@@ -1,0 +1,7 @@
+# Paquets Python du TP FEM IV (installes par : make install)
+# GetFEM : si vous l'avez deja sur la machine, utilisez : make install SYSTEM_SITE=1
+numpy
+scipy
+matplotlib
+pillow>=9.1
+getfem

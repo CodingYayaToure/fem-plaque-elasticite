@@ -1,0 +1,16 @@
+# Environnement virtuel et caches Python
+.venv/
+__pycache__/
+*.pyc
+
+# Fichiers intermédiaires de l'export ParaView (assemblés ensuite en GIF)
+resultats/paraview/images_animation/
+
+# L'état ParaView contient des chemins absolus propres à la machine
+resultats/paraview/etat_paraview.pvsm
+
+# Fichiers d'éditeur et de système
+.DS_Store
+*.swp
+.vscode/
+.idea/
