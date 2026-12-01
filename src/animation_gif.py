@@ -30,14 +30,14 @@ LONGUEUR = 10.0
 
 def facteurs_de_charge():
     montee = np.linspace(0.0, 1.0, N_MONTEE)
-    descente = montee[::-1][1:-1]
-    return np.concatenate([montee, descente])          # boucle aller-retour
+    # boucle aller-retour qui commence a pleine charge : la premiere image visible est la plaque deformee
+    return np.concatenate([montee[::-1], montee[1:-1]])
 
 
 def durees(ts):
     d = [70] * len(ts)
-    d[0] = 600                                         # pause sur la plaque au repos
-    d[int(np.argmax(ts))] = 1000                       # pause a pleine charge
+    d[int(np.argmin(ts))] = 600                        # pause sur la plaque au repos
+    d[int(np.argmax(ts))] = 1000                       # pause a pleine charge (premiere image)
     return d
 
 

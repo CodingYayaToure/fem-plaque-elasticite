@@ -1,12 +1,41 @@
-# Plaque en élasticité plane : éléments finis P1 avec GetFEM et ParaView
+<h1 align="center">Plaque en élasticité plane</h1>
 
-![GetFEM](https://img.shields.io/badge/GetFEM-5.6-1f6feb)
-![ParaView](https://img.shields.io/badge/ParaView-5.11%20et%206.2-1f6feb)
-![Python](https://img.shields.io/badge/python-test%C3%A9%20avec%203.13-3776ab)
-![Make](https://img.shields.io/badge/automatisation-GNU%20Make-555555)
-![Licence](https://img.shields.io/badge/licence-MIT-2ea043)
+<p align="center"><b>Éléments finis P1 avec GetFEM, vérification NumPy et visualisation ParaView</b></p>
 
-**Résolution par éléments finis P1 d'une plaque carrée en contraintes planes pour deux matériaux, avec vérification indépendante en NumPy, comparaison, animation, et visualisation ou export automatisés dans ParaView.**
+<p align="center">
+  <img alt="GetFEM" src="https://img.shields.io/badge/GetFEM-5.6-1f6feb">
+  <img alt="ParaView" src="https://img.shields.io/badge/ParaView-5.11%20et%206.2-1f6feb">
+  <img alt="Python" src="https://img.shields.io/badge/python-test%C3%A9%20avec%203.13-3776ab">
+  <img alt="GNU Make" src="https://img.shields.io/badge/automatisation-GNU%20Make-555555">
+  <img alt="Licence MIT" src="https://img.shields.io/badge/licence-MIT-2ea043">
+</p>
+
+<p align="center">
+  <img src="resultats/paraview/animation_interface.gif" alt="Interface de ParaView 6.2.1 pendant la lecture : Reverse ramène la charge à 0, puis Play la fait remonter jusqu'à 1, la déformée, les couleurs et les flèches de déplacement suivent" width="830">
+</p>
+
+<p align="center"><sub>Interface de ParaView 6.2.1 (enregistrement réel) : Reverse ramène la charge à 0, puis Play la fait remonter jusqu'à 1. La déformée, les couleurs et les flèches de déplacement suivent.</sub></p>
+
+<p align="center">
+  <img src="resultats/animation.gif" alt="Mise en charge progressive des deux plaques, calcul GetFEM tracé avec matplotlib" width="405">
+  <img src="resultats/paraview/animation_paraview.gif" alt="Mise en charge des deux plaques exportée par ParaView" width="405">
+</p>
+
+<p align="center"><sub>Mise en charge progressive, déformée amplifiée ×5, échelle de couleur commune. À gauche le tracé matplotlib du calcul GetFEM, à droite l'export ParaView. Dans chacune, la plaque de gauche est λ = μ = 4,8 et celle de droite λ = μ = 20 : même forme déformée, amplitude 4,17 fois plus faible.</sub></p>
+
+<p align="center">
+  <img alt="Maillage" src="https://img.shields.io/badge/maillage-40%C3%9740%2C%203362%20ddl-0969da?style=flat-square">
+  <img alt="Écart GetFEM / NumPy" src="https://img.shields.io/badge/%C3%A9cart%20GetFEM%20%2F%20NumPy-%3C%202e--14-2ea043?style=flat-square">
+  <img alt="Rapport des déplacements maximaux" src="https://img.shields.io/badge/rapport%20des%20d%C3%A9placements%20(20%20%2F%204%2C8)-0%2C240-8250df?style=flat-square">
+</p>
+
+<div align="center">
+
+[Cadre du projet](#cadre-du-projet) · [Présentation](#présentation) · [Démarrage rapide](#démarrage-rapide) · [Problème étudié](#problème-étudié) · [Modèle mathématique](#modèle-mathématique) · [Résultats](#résultats) · [Vérification](#vérification) · [ParaView](#paraview) · [Cibles du Makefile](#cibles-du-makefile) · [Options du script de calcul](#options-du-script-de-calcul) · [Limites](#limites) · [Structure du dépôt](#structure-du-dépôt) · [Références](#références) · [Licence](#licence)
+
+</div>
+
+---
 
 ## Cadre du projet
 
@@ -24,16 +53,6 @@ Projet universitaire réalisé dans le cadre du module **HPC-Mécanique** du **M
 |---|---|---|
 | Auteur | Yaya Touré | [![LinkedIn](https://img.shields.io/badge/LinkedIn-Yaya%20Tour%C3%A9-0a66c2)](https://www.linkedin.com/in/yaya-toure-8251a4280/) |
 | Enseignante du module | Vo Anh Thuong Nguyen | [![LinkedIn](https://img.shields.io/badge/LinkedIn-Vo%20Anh%20Thuong%20Nguyen-0a66c2)](https://www.linkedin.com/in/vo-anh-thuong-nguyen/) |
-
-<p align="center">
-  <img src="resultats/animation.gif" alt="Mise en charge progressive des deux plaques" width="720">
-</p>
-
-*Mise en charge progressive (déformée amplifiée ×5, échelle de couleur commune). À gauche λ = μ = 4,8, à droite λ = μ = 20 : même forme déformée, amplitude 4,17 fois plus faible.*
-
-## Sommaire
-
-[Cadre du projet](#cadre-du-projet) · [Présentation](#présentation) · [Démarrage rapide](#démarrage-rapide) · [Problème étudié](#problème-étudié) · [Modèle mathématique](#modèle-mathématique) · [Résultats](#résultats) · [Vérification](#vérification) · [ParaView](#paraview) · [Cibles du Makefile](#cibles-du-makefile) · [Options du script de calcul](#options-du-script-de-calcul) · [Limites](#limites) · [Structure du dépôt](#structure-du-dépôt) · [Références](#références) · [Licence](#licence)
 
 ## Présentation
 
@@ -281,11 +300,7 @@ Si la fenêtre d'accueil de ParaView (*Getting Started*) est ouverte au lancemen
 
 *Interface de ParaView 6.2.1 juste après `make paraview`. À gauche, le pipeline (les deux fichiers lus, le filtre de chargement, les déformées Warp By Vector, les flèches, la translation de la seconde plaque) et les propriétés de la déformée sélectionnée (Vectors = `Displacement`, Scale Factor = 5). Au centre, les deux plaques avec leurs flèches et l'échelle de couleur commune, de 0 à 0,38. Le champ Time (1) et le bouton Play pilotent la mise en charge.*
 
-<p align="center">
-  <img src="resultats/paraview/animation_interface.gif" alt="Interface de ParaView pendant un clic sur Play : la charge passe de 0 à 1, la déformée, les couleurs et les flèches suivent" width="900">
-</p>
-
-*Interface de ParaView pendant un clic sur le bouton Play (enregistrement sous ParaView 5.11) : le champ Time passe de 0 à 1 et la déformée, les couleurs et les flèches suivent la charge.*
+L'animation en tête de page est un enregistrement réel de cette interface sous ParaView 6.2.1 : le bouton Reverse ramène le champ Time à 0, puis le bouton Play le fait remonter jusqu'à 1. La déformée, les couleurs et les flèches suivent la charge.
 
 Champs présents dans les fichiers VTU :
 
@@ -300,12 +315,14 @@ Pour une ouverture manuelle : `make paraview-brut`, puis *Filters > Warp By Vect
 
 ### Enregistrer l'interface en GIF
 
-Le GIF de l'interface ci-dessus s'obtient à partir d'un enregistrement d'écran, converti par `video_vers_gif.py` (nécessite `ffmpeg`) :
+Le GIF de l'interface en tête de page s'obtient à partir d'un enregistrement d'écran, converti par `video_vers_gif.py` (nécessite `ffmpeg`) :
 
 1. Lancer `make paraview`, démarrer l'enregistreur d'écran (sous Ubuntu : `Ctrl` + `Maj` + `Alt` + `R`), cliquer sur Play, puis arrêter l'enregistrement.
 2. Convertir : `make gif-interface VIDEO=enregistrement.webm DUREE=8`. Le résultat est écrit dans `resultats/paraview/animation_interface.gif`.
 
-Réglages facultatifs : `DEBUT` et `DUREE` (secondes à conserver), `LARGEUR` (pixels, 1000 par défaut) et `FPS` (images par seconde, 10 par défaut).
+Réglages facultatifs : `DEBUT` et `DUREE` (secondes à conserver), `RECADRAGE` (zone à garder, au format `largeur:hauteur:x:y` en pixels), `LARGEUR` (pixels, 1000 par défaut) et `FPS` (images par seconde, 10 par défaut).
+
+Avant de publier un GIF, vérifier qu'il ne montre rien de personnel : la barre d'état de ParaView affiche le nom de la machine, et la barre du système et le dock apparaissent sur une capture de tout l'écran. `RECADRAGE` permet de ne garder que la fenêtre ParaView (par exemple `RECADRAGE=1853:1015:67:33`, à ajuster à votre écran).
 
 ### Export sans interface
 
@@ -319,18 +336,14 @@ ParaView (`pvbatch`) produit dans `resultats/paraview/` :
 |---|---|
 | `paraview_deplacement.png` | plaques colorées par la norme du déplacement, avec les flèches |
 | `paraview_von_mises.png` | plaques colorées par la contrainte de von Mises (sans flèches) |
-| `animation_paraview.gif` | mise en charge 0 → 1 → 0 : la géométrie, la couleur et les flèches suivent la charge |
+| `animation_paraview.gif` | mise en charge en boucle, qui démarre à pleine charge (1 → 0 → 1) : la géométrie, la couleur et les flèches suivent la charge |
 | `etat_paraview.pvsm` | état ParaView, à recharger par *File > Load State* (contient des chemins propres à la machine, non versionné) |
 
 ![Déplacement vu par ParaView](resultats/paraview/paraview_deplacement.png)
 
 ![Von Mises vu par ParaView](resultats/paraview/paraview_von_mises.png)
 
-<p align="center">
-  <img src="resultats/paraview/animation_paraview.gif" alt="Animation de la mise en charge exportée par ParaView" width="720">
-</p>
-
-*Animation exportée par ParaView (`animation_paraview.gif`) : charge de 0 à 1 puis retour, déformée et flèches amplifiées ×5, couleur = norme du déplacement avec échelle fixe.*
+L'animation `animation_paraview.gif` (à droite, en tête de page) montre la charge de 0 à 1 puis le retour, avec la déformée et les flèches amplifiées ×5 et la couleur donnée par la norme du déplacement, échelle fixe.
 
 Variables d'environnement facultatives de `ouvrir_paraview.py` :
 
@@ -379,7 +392,7 @@ Variables, surchargeables en ligne de commande (exemple : `make run N=20 SENS=tr
 | `PARAVIEW` | commande de ParaView | `paraview` |
 | `PVBATCH` | commande `pvbatch` pour l'export | détectée automatiquement |
 | `AMPLI` | amplification de la déformée dans ParaView | 5 |
-| `VIDEO`, `DEBUT`, `DUREE`, `LARGEUR`, `FPS` | enregistrement à convertir et réglages de `make gif-interface` | `VIDEO` obligatoire |
+| `VIDEO`, `DEBUT`, `DUREE`, `RECADRAGE`, `LARGEUR`, `FPS` | enregistrement à convertir et réglages de `make gif-interface` | `VIDEO` obligatoire |
 
 ## Options du script de calcul
 
@@ -404,8 +417,8 @@ python src/plaque_elasticite_getfem.py [--n N] [--sens {compression,traction}] [
 - **Portée de la vérification.** L'assemblage NumPy valide l'implémentation, pas la modélisation. Un test analytique complet (appuis glissants à la place de l'encastrement, qui donnent une compression uniaxiale de solution exacte) n'est pas implémenté.
 - **Convergence.** Pour une solution régulière, l'erreur d'un élément P1 est en $O(h)$ en norme d'énergie. Elle est dégradée près des coins singuliers.
 - **Animation GIF.** Limitée à 256 couleurs, elle présente un léger effet de bandes de couleur. Les fichiers PNG n'ont pas ce défaut.
-- **Flèches et bouton Play.** Les flèches échantillonnent le champ sur une grille de 6 × 5 points par plaque : ce n'est pas le champ complet. Le temps de ParaView est un facteur de charge (41 pas de 0 à 1), pas un temps physique ; la mise à l'échelle est exacte parce que le problème est linéaire. La vitesse de lecture dépend de la machine (environ 5 secondes sur notre test) et se règle dans *View > Animation View*.
-- **Plates-formes.** Testé sous Linux (Ubuntu). ParaView 5.11 : interface (sur un affichage virtuel, clic sur Play compris) et export. ParaView 6.2.1 : la scène complète (flèches, légende, pas de temps) s'ouvre correctement, comme le montre la capture ci-dessus ; l'export (`make paraview-export`) n'a pas été essayé avec cette version. La branche Windows du Makefile n'a pas été testée.
+- **Flèches et bouton Play.** Les flèches échantillonnent le champ sur une grille de 6 × 5 points par plaque : ce n'est pas le champ complet. Le temps de ParaView est un facteur de charge (41 pas de 0 à 1), pas un temps physique ; la mise à l'échelle est exacte parce que le problème est linéaire. La vitesse de lecture dépend de la machine et de la version (de 5 à 10 secondes pour parcourir les 41 pas) et se règle dans *View > Animation View*.
+- **Plates-formes.** Testé sous Linux (Ubuntu). ParaView 5.11 : interface (sur un affichage virtuel, clic sur Play compris) et export. ParaView 6.2.1 : la scène complète (flèches, légende, pas de temps) s'ouvre et s'anime avec les boutons Play et Reverse, comme le montrent la capture ci-dessus et le GIF en tête de page ; l'export (`make paraview-export`) n'a pas été essayé avec cette version. La branche Windows du Makefile n'a pas été testée.
 
 ## Structure du dépôt
 

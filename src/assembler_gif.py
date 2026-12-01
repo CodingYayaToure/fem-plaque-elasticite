@@ -6,7 +6,8 @@ Usage :
     python assembler_gif.py <dossier_images> <sortie.gif> [--garder]
 
 Les images (image_000.png, image_001.png, ...) forment un aller-retour : mise en charge puis retour
-au repos. Pause de 0,6 s au repos et de 1 s a pleine charge. Les images sont supprimees apres
+au repos. Pause de 0,6 s au repos et de 1 s a pleine charge. Le GIF commence sur la pleine charge
+(premiere image visible = plaques deformees) et boucle sans saut. Les images sont supprimees apres
 assemblage, sauf avec --garder.
 """
 import glob
@@ -44,6 +45,10 @@ def main(dossier, sortie, garder):
     durees = [DUREE] * len(cadres)
     durees[0] = PAUSE_REPOS
     durees[pleine] = PAUSE_CHARGE
+
+    # l'animation commence sur la pleine charge : on fait tourner la liste d'images (la boucle reste continue)
+    cadres = cadres[pleine:] + cadres[:pleine]
+    durees = durees[pleine:] + durees[:pleine]
 
     cadres[0].save(sortie, save_all=True, append_images=cadres[1:], duration=durees, loop=0, disposal=1)
     print("animation ParaView : %s  (%d images, %.2f Mo)" % (sortie, len(cadres), os.path.getsize(sortie) / 1e6))

@@ -129,11 +129,12 @@ paraview-export: $(VTU1) $(VTU2) $(STAMP) ## Export par ParaView sans interface 
 	@echo "Exports ParaView dans $(OUT)/paraview : paraview_deplacement.png, paraview_von_mises.png, etat_paraview.pvsm, animation_paraview.gif"
 
 # Enregistrement d'ecran de l'interface -> GIF (necessite ffmpeg). Reglages facultatifs :
-#   DEBUT=secondes (debut a garder), DUREE=secondes, LARGEUR=pixels, FPS=images par seconde
+#   DEBUT=secondes (debut a garder), DUREE=secondes, RECADRAGE=largeur:hauteur:x:y (zone a garder, en pixels),
+#   LARGEUR=pixels, FPS=images par seconde
 gif-interface: $(STAMP) ## GIF de l'interface ParaView : make gif-interface VIDEO=enregistrement.webm
 	@test -n "$(VIDEO)" || { echo "Indiquez l'enregistrement : make gif-interface VIDEO=chemin/video.webm"; exit 1; }
 	@mkdir -p "$(OUT)/paraview"
-	$(PY) video_vers_gif.py "$(VIDEO)" "$(OUT)/paraview/animation_interface.gif" $(if $(DEBUT),--debut $(DEBUT)) $(if $(DUREE),--duree $(DUREE)) $(if $(LARGEUR),--largeur $(LARGEUR)) $(if $(FPS),--fps $(FPS))
+	$(PY) video_vers_gif.py "$(VIDEO)" "$(OUT)/paraview/animation_interface.gif" $(if $(DEBUT),--debut $(DEBUT)) $(if $(DUREE),--duree $(DUREE)) $(if $(RECADRAGE),--recadrage $(RECADRAGE)) $(if $(LARGEUR),--largeur $(LARGEUR)) $(if $(FPS),--fps $(FPS))
 
 # ---------------------------------------------------------------- enchainements
 all: install run verif figure gif ## Tout enchaine : install, run, verif, figure, gif
